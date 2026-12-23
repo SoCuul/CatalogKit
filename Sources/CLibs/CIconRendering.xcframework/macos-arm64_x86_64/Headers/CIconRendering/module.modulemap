@@ -1,0 +1,4 @@
+module CIconRendering [system] {
+    header "Umbrella.h"
+    export *
+}

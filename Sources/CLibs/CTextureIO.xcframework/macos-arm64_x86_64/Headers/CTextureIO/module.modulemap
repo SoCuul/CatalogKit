@@ -1,0 +1,4 @@
+module CTextureIO [system] {
+    header "TextureIO.h"
+    export *
+}

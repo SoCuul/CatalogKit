@@ -1,0 +1,4 @@
+module CBom [system] {
+    header "Bom.h"
+    export *
+}

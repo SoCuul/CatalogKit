@@ -1,0 +1,4 @@
+module CCoreUI [system] {
+    header "Umbrella.h"
+    export *
+}

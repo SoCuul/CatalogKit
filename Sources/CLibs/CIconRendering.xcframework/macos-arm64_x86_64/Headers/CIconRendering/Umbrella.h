@@ -1,0 +1,8 @@
+#import "ICRTypes.h"
+#import "ICRRenderingMode.h"
+#import "ICRGlobalConfiguration.h"
+#import "ICRFinalizationDescriptor.h"
+#import "ICRFinalizedIcon.h"
+#import "ICREnvironment.h"
+#import "ICRTexturePool.h"
+#import "CUINamedIconLayerStack+IconRendering.h"

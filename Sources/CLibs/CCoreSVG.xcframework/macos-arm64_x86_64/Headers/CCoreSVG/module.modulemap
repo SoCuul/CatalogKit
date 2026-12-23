@@ -1,0 +1,4 @@
+module CCoreSVG [system] {
+    header "CoreSVG.h"
+    export *
+}

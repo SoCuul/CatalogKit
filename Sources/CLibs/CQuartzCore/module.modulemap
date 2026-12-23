@@ -1,0 +1,5 @@
+module CQuartzCore [system] {
+    header "QuartzCore/Umbrella.h"
+    link framework "QuartzCore"
+    export *
+}
