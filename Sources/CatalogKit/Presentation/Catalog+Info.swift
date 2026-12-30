@@ -12,6 +12,23 @@ extension Catalog {
 
             /// The fact itself, such as `macOS`.
             public let value: String
+
+            /// The number the catalog stores for a named value, such as 1 for a key semantics of `macOS`.
+            ///
+            /// Nil for a value that isn't a named number, or that already spells its number out, as in `Unknown (5)`.
+            public let storedNumber: UInt32?
+
+            /// The first rendition of the artwork an App Bezels or App Glyphs row names.
+            ///
+            /// Nil for every other row, and where the catalog has no rendition with that element and part.
+            public let rendition: Rendition.ID?
+
+            init(title: String, value: String, storedNumber: UInt32? = nil, rendition: Rendition.ID? = nil) {
+                self.title = title
+                self.value = value
+                self.storedNumber = storedNumber
+                self.rendition = rendition
+            }
         }
 
 
@@ -23,9 +40,13 @@ extension Catalog {
         /// The section's facts, in the order they're shown.
         public let rows: [Row]
 
-        init(title: String, rows: [(title: String, value: String)]) {
+        init(title: String, rows: [Row]) {
             self.title = title
-            self.rows = rows.map { Row(title: $0.title, value: $0.value) }
+            self.rows = rows
+        }
+
+        init(title: String, rows: [(title: String, value: String)]) {
+            self.init(title: title, rows: rows.map { Row(title: $0.title, value: $0.value) })
         }
 
     }
@@ -61,39 +82,39 @@ extension Catalog {
 private extension Catalog {
 
     func authoringSection() -> InfoSection {
-        var rows: [(title: String, value: String)] = [
-            ("Built With", header.version.nilIfEmpty ?? "Unknown"),
+        var rows = [
+            InfoSection.Row(title: "Built With", value: header.version.nilIfEmpty ?? "Unknown"),
         ]
         if let tool = metadata?.authoringTool.nilIfEmpty {
-            rows.append(("Tool", tool))
+            rows.append(InfoSection.Row(title: "Tool", value: tool))
         }
-        rows.append(("Main Version", header.mainVersion.nilIfEmpty ?? "Unknown"))
-        rows.append(("Origin", origin.description))
+        rows.append(InfoSection.Row(title: "Main Version", value: header.mainVersion.nilIfEmpty ?? "Unknown"))
+        rows.append(InfoSection.Row(title: "Origin", value: origin.description))
 
         // A ProKit header ends before the key semantics field
         if !header.isProKit {
-            rows.append(("Key Semantics", keySemanticsDescription(header.keySemantics)))
-            rows.append(("Color Space", colorSpaceDescription()))
+            rows.append(keySemanticsRow())
+            rows.append(InfoSection.Row(
+                title: "Color Space",
+                value: header.colorSpace?.description ?? "Unknown",
+                storedNumber: header.colorSpaceID
+            ))
         }
 
         return InfoSection(title: "Authoring", rows: rows)
     }
 
-    func keySemanticsDescription(_ keySemantics: CatalogHeader.KeySemantics?) -> String {
-        guard let keySemantics else { return "Unknown" }
+    func keySemanticsRow() -> InfoSection.Row {
+        let title = "Key Semantics"
+
+        guard let keySemantics = header.keySemantics else { return InfoSection.Row(title: title, value: "Unknown") }
 
         // An unknown value's description already carries its number
         if case .unknown = keySemantics {
-            return keySemantics.description
+            return InfoSection.Row(title: title, value: keySemantics.description)
         }
 
-        return "\(keySemantics) (\(keySemantics.rawValue))"
-    }
-
-    func colorSpaceDescription() -> String {
-        guard let colorSpace = header.colorSpace, let id = header.colorSpaceID else { return "Unknown" }
-
-        return "\(colorSpace) (\(id))"
+        return InfoSection.Row(title: title, value: keySemantics.description, storedNumber: keySemantics.rawValue)
     }
 
     func versionsSection() -> InfoSection {
@@ -222,18 +243,26 @@ private extension Catalog {
         return sections
     }
 
-    // Each number to the element and part it draws, by name where the catalog names them
+    // Each number to the element and part it draws, or to its artwork's name in a catalog too old to name them
     func zeroCodeRows(
         _ table: [UInt16: ProKitNames.ZeroCodeEntry],
         in names: ProKitNames,
         kind: String
-    ) -> [(title: String, value: String)] {
-        var rows: [(title: String, value: String)] = []
+    ) -> [InfoSection.Row] {
+        var rows: [InfoSection.Row] = []
 
         for (number, entry) in table.sorted(by: { $0.key < $1.key }) {
-            let element = names.elements[entry.element]?.display ?? String(entry.element)
-            let part = names.parts[entry.part]?.display ?? String(entry.part)
-            rows.append((title: "\(kind) \(number)", value: "\(element): \(part)"))
+            let artwork = renditions.first { $0.key[.element] == entry.element && $0.key[.part] == entry.part }
+            let value: String
+
+            if let element = names.elements[entry.element], let part = names.parts[entry.part] {
+                value = "\(element.display): \(part.display)"
+            }
+            else {
+                value = artwork?.name.nilIfEmpty ?? "Element \(entry.element), Part \(entry.part)"
+            }
+
+            rows.append(InfoSection.Row(title: "\(kind) \(number)", value: value, rendition: artwork?.id))
         }
 
         return rows
