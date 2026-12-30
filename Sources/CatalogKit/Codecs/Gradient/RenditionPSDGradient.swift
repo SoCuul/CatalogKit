@@ -28,6 +28,8 @@ public struct RenditionPSDGradient: Sendable, Codable, GradientRenderable {
     /// ``resolvedColorStops`` folds the opacity ramp in.
     ///
     /// Two stops in a row at one location are a double stop: the ramp arrives at the first color and leaves from the second, a hard step.
+    ///
+    /// Empty for a gradient the catalog stores blank, which draws nothing and can't be written to another rendition.
     public var colorStops: [ColorStop]
 
     /// The opacity ramp, a second set of stops laid over the colors.

@@ -18,6 +18,24 @@ enum GradientCodec: RenditionCodec {
         ))
     }
 
+    // CoreUI builds no rendition for a gradient without stops, but a catalog can store one blanked out
+    static func emptyGradient(in record: CSIRecord) -> RenditionContent? {
+        var reader = ByteReader(record.payload)
+        guard let header = try? reader.read(GradientBlockHeader.self),
+              header.tag == GradientBlockHeader.tag,
+              header.isEmpty
+                else { return nil }
+
+        return .gradient(RenditionPSDGradient(
+            rawStyle: header.style,
+            drawingAngle: Double(header.drawingAngle),
+            rawBlendMode: Int(header.blendMode),
+            fillColor: CGColor(colorSpace: .sRGBSpace, components: header.fillColor.map { CGFloat($0) }),
+            isDithered: header.isDithered != 0,
+            smoothingCoefficient: Double(header.smoothingCoefficient)
+        ))
+    }
+
     static func stopLocations(raw: [Double], count: Int) -> [Double] {
         if !raw.isEmpty {
             return raw
@@ -161,6 +179,9 @@ extension RenditionPSDGradient {
             }
             return CUIPSDGradientDoubleColorStop(location: leadIn.location, leadIn: inColor, leadOutColor: outColor)
         }
+
+        // The evaluator raises an exception without one
+        guard !colors.isEmpty else { return nil }
 
         let joinedOpacities = Self.joiningDoubles(opacityStops, midpoints: opacityMidpointLocations, location: \.location)
         let opacities = joinedOpacities.stops.map { leadIn, leadOut -> CUIPSDGradientOpacityStop in

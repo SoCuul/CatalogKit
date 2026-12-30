@@ -31,7 +31,8 @@ extension Catalog {
         let needsStore = !stored.isProKit && RenditionCodecRegistry.codec(for: rendition.kind)?.requiresThemeStore ?? false
         let readable = stored.isProKit ? record.bytes() : bytes
         guard let raw = needsStore ? coreUIRendition(of: key) : coreUIRendition(reading: readable, key: key) else {
-            return .unsupported(reason: "CoreUI doesn't read layout \(record.header.layout)")
+            return GradientCodec.emptyGradient(in: record)
+                ?? .unsupported(reason: "CoreUI doesn't read layout \(record.header.layout)")
         }
 
         return RenditionContent(DecodeContext(
