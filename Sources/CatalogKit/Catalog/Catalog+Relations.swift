@@ -57,11 +57,19 @@ extension Catalog {
 
     // MARK: - Cursors
 
-    /// Finds the ProKit cursors that name the rendition under `key`.
+    /// Finds the cursors that name the rendition under `key`.
     ///
-    /// A ProKit catalog names a cursor by an asset's ``Asset/baseKey`` alone, and files its ``Asset/hotSpot`` there.
+    /// A cursor is an asset filed under ``RenditionKey/Element/cursors``, or any other with a ``Asset/hotSpot``.
+    ///
+    /// A ProKit catalog names a cursor by an asset's ``Asset/baseKey`` alone.
     /// Such an asset has no ``Asset/renditions`` of its own, and names the cursor in every look.
     public func cursors(naming key: RenditionKey) -> [Asset] {
+        guard keyFormat.isProKit else {
+            return assets.filter { asset in
+                (asset.baseKey.element == .cursors || asset.hotSpot != .zero) && asset.renditions.contains { $0.key == key }
+            }
+        }
+
         // The first cursor is dimension 0, which a whole-key match reads as unset
         let naming: [RenditionKey.Attribute] = [.element, .part, .dimension1, .dimension2]
 
