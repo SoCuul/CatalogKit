@@ -1,3 +1,5 @@
+<p align="center"><img src="Sources/CatalogKit/CatalogKit.docc/Resources/documentation-art/catalogKit-icon@2x.png" width="128" alt="CatalogKit icon"></p>
+
 <h1 align="center">CatalogKit</h1>
 
 <h3 align="center">Read and edit compiled asset catalogs in Swift</h3>
