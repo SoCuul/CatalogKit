@@ -121,8 +121,8 @@ extension RenditionKey.Attribute {
 
     /// The attributes in groups, most commonly used first, so a menu offering all of them reads as a handful of sections.
     public static let groups: [(title: String, attributes: [RenditionKey.Attribute])] = [
-        ("Platform", [.idiom, .subtype, .scale, .deploymentTarget, .localization]),
-        ("Display", [.appearance, .displayGamut, .graphicsClass, .memoryClass]),
+        ("General", [.scale, .appearance, .idiom, .subtype, .displayGamut, .localization]),
+        ("Device", [.deploymentTarget, .graphicsClass, .memoryClass]),
         ("Theming", [
             .element,
             .part,
