@@ -132,7 +132,7 @@ extension Catalog {
     /// Names the file the rendition under `key` exports to.
     ///
     /// Renditions sharing a name are told apart by the key values that differ among them,
-    /// as ``distinguishingValues(of:among:unset:)-(Rendition,_,_)`` names them.
+    /// as ``distinguishingValues(of:among:unset:locale:)-(Rendition,_,_,_)`` names them.
     /// Where leaving out an unset value would make two names alike, the unset values are written as `Any`.
     ///
     /// - Returns: The rendition's name and file extension, as in `Icon (2x, Dark).png`, or `Icon.png` when nothing else shares its name.

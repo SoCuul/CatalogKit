@@ -1,3 +1,5 @@
+import Foundation
+
 extension RenditionKey.Attribute: Describable {
 
     public var title: String { labels.title }
@@ -22,10 +24,16 @@ extension RenditionKey.Attribute: Describable {
     ///   - catalog: The catalog `key` is from, which names what a key only numbers:
     ///     appearances, localizations, and a ProKit catalog's elements and parts.
     ///     Without it those read as the number.
+    ///   - locale: The locale to name a localization's language in, as in `French (fr)`.
+    ///     Without it a localization reads as the code the catalog stores, which is what a filter compares.
     ///
     /// - Returns: An empty string for a zero that means the attribute doesn't apply.
-    public func displayValue(in key: RenditionKey, catalog: Catalog? = nil) -> String {
+    public func displayValue(in key: RenditionKey, catalog: Catalog? = nil, locale: Locale? = nil) -> String {
         if hideWhenDefault && key[self] == 0 { return "" }
+
+        if self == .localization, let locale, let code = catalog.flatMap({ name(of: key[self], in: key, from: $0) }) {
+            return locale.languageName(code)
+        }
 
         return valueName(in: key, catalog: catalog)
     }

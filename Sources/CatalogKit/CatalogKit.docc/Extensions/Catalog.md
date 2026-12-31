@@ -25,8 +25,8 @@
 - ``content(of:)``
 - ``color(named:appearance:)``
 - ``appearance(of:)``
-- ``distinguishingValues(of:among:unset:)-(Rendition,_,_)``
-- ``distinguishingValues(of:among:unset:)-([Rendition],_,_)``
+- ``distinguishingValues(of:among:unset:locale:)-(Rendition,_,_,_)``
+- ``distinguishingValues(of:among:unset:locale:)-([Rendition],_,_,_)``
 - ``filterValue(ofFieldTitled:in:)``
 - ``storedRecord(of:)``
 - ``storedImageFileType(of:)``

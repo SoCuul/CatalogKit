@@ -33,7 +33,7 @@ extension Rendition {
 
         /// Formats this property of `rendition` for a user to read.
         ///
-        /// Works the way ``RenditionKey/Attribute/displayValue(in:catalog:)`` does for one of a key's.
+        /// Works the way ``RenditionKey/Attribute/displayValue(in:catalog:locale:)`` does for one of a key's.
         public func displayValue(in rendition: Rendition) -> String {
             switch self {
                 case .name: return rendition.displayName

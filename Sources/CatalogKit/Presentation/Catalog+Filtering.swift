@@ -13,7 +13,7 @@ extension Catalog {
     ///
     /// File Size is the byte count as a number, so it compares by size.
     /// Every other field is its display value,
-    /// as ``Rendition/Property/displayValue(in:)`` and ``RenditionKey/Attribute/displayValue(in:catalog:)`` give it.
+    /// as ``Rendition/Property/displayValue(in:)`` and ``RenditionKey/Attribute/displayValue(in:catalog:locale:)`` give it.
     ///
     /// - Parameters:
     ///   - title: The field's ``Rendition/Property/title`` or ``RenditionKey/Attribute/title``.
